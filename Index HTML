@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>সিম্পল Telegram Mini App (Demo)</title>
+<style>
+  :root{--accent:#0088cc;--bg:#f5f7fa}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans Bengali",sans-serif;margin:0;background:var(--bg);color:#111}
+  header{background:var(--accent);color:#fff;padding:14px 16px;text-align:center;font-size:18px}
+  .wrap{max-width:520px;margin:18px auto;padding:12px}
+  .card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .row{display:flex;gap:8px;align-items:center}
+  .col{flex:1}
+  button{background:var(--accent);color:#fff;border:none;padding:10px;border-radius:8px;cursor:pointer;font-size:15px}
+  .muted{color:#666;font-size:14px}
+  input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;margin-top:8px}
+  nav{display:flex;gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:transparent;padding:4px}
+  nav button{background:#fff;color:var(--accent);border:1px solid #ddd;padding:8px 12px;border-radius:999px}
+  .small{font-size:13px;padding:8px}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+<header>আমার সিম্পল Mini App (Demo)</header>
+
+<div class="wrap">
+  <!-- Home -->
+  <div id="homeTab" class="card">
+    <h3>🏠 Home</h3>
+    <p class="muted">Username: <strong id="username">Guest</strong></p>
+    <p>💰 Main Balance: <strong id="balance">0</strong> Tk</p>
+    <p>📅 Today Ads: <strong id="todayAds">0</strong></p>
+    <p>📺 Total Ads: <strong id="totalAds">0</strong></p>
+    <p>👥 Total Referrals: <strong id="totalRef">0</strong></p>
+    <p>💵 Total Income: <strong id="totalIncome">0</strong> Tk</p>
+  </div>
+
+  <!-- Tasks -->
+  <div id="tasksTab" class="card" style="display:none">
+    <h3>🎯 Tasks</h3>
+    <div class="row" style="margin-bottom:8px">
+      <div class="col"><button onclick="doTask('ad','Ads 1',5)">📢 Ads দেখুন — 5 Tk</button></div>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <div class="col"><button onclick="doTask('telegram','Join Channel',20)">📲 Telegram Channel Join — 20 Tk</button></div>
+    </div>
+    <div class="row">
+      <div class="col"><button onclick="doTask('youtube','Subscribe YT',30)">▶️ YouTube Subscribe — 30 Tk</button></div>
+    </div>
+  </div>
+
+  <!-- Support (optional content) -->
+  <div id="supportTab" class="card" style="display:none">
+    <h3>🛠 Support</h3>
+    <p class="muted">কাজের ভিডিও ও Payment proof channel এখানে লিংক দিন (Demo)</p>
+    <p><a href="#" onclick="alert('YouTube লিংক বসান কোডে')" class="small">▶️ কাজের ভিডিও দেখুন</a></p>
+    <p><a href="#" onclick="alert('Payment proof channel লিংক বসান')" class="small">💸 Payment Proof Channel</a></p>
+  </div>
+
+  <!-- Profile -->
+  <div id="profileTab" class="card" style="display:none">
+    <h3>👤 Profile</h3>
+    <p class="muted">Invite friend করলে প্রতি রেফারেল: <strong>40 Tk</strong></p>
+    <label>Invite Link</label>
+    <input id="inviteLink" readonly />
+    <div style="margin-top:8px" class="row">
+      <button style="flex:1" onclick="copyInvite()">Copy Invite</button>
+    </div>
+
+    <hr style="margin:12px 0"/>
+
+    <h4>💵 Withdraw</h4>
+    <p class="muted">Minimum withdraw: <strong>500 Tk</strong></p>
+    <label>Bkash/Nagad Number</label>
+    <input id="withdrawNumber" placeholder="01XXXXXXXXX"/>
+    <label>Method</label>
+    <select id="withdrawMethod"><option value="bkash">Bkash</option><option value="nagad">Nagad</option></select>
+    <div style="margin-top:8px" class="row">
+      <button style="flex:1" onclick="withdraw()">Withdraw</button>
+    </div>
+  </div>
+</div>
+
+<!-- simple bottom nav -->
+<nav>
+  <button onclick="showTab('home')">Home</button>
+  <button onclick="showTab('tasks')">Tasks</button>
+  <button onclick="showTab('support')">Support</button>
+  <button onclick="showTab('profile')">Profile</button>
+</nav>
+
+<script>
+/*
+  Simple Mini App (demo)
+  - Persists to localStorage so data stays on refresh
+  - No backend required for demo
+*/
+
+const STORAGE_KEY = 'miniapp_demo_v1';
+
+// initial state
+let state = {
+  username: 'Guest',
+  balance: 0,
+  todayAds: 0,
+  totalAds: 0,
+  totalRef: 0,
+  totalIncome: 0,
+  userId: Math.floor(Math.random()*900000)+100000 // demo id
+};
+
+// load saved
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      state = Object.assign(state, s);
+    }
+  } catch(e){ console.warn(e) }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+// render
+function render(){
+  document.getElementById('username').innerText = state.username;
+  document.getElementById('balance').innerText = state.balance;
+  document.getElementById('todayAds').innerText = state.todayAds;
+  document.getElementById('totalAds').innerText = state.totalAds;
+  document.getElementById('totalRef').innerText = state.totalRef;
+  document.getElementById('totalIncome').innerText = state.totalIncome;
+  document.getElementById('inviteLink').value = `https://t.me/YourBot?start=${state.userId}`;
+}
+loadState();
+render();
+
+// tab control
+function showTab(t){
+  ['homeTab','tasksTab','supportTab','profileTab'].forEach(id=>{
+    document.getElementById(id).style.display = id.startsWith(t) ? 'block' : (id==='homeTab' && t==='home' ? 'block' : (id===t+'Tab' ? 'block' : 'none'));
+  });
+  // simpler:
+  if(t==='home'){ document.getElementById('homeTab').style.display='block'; document.getElementById('tasksTab').style.display='none'; document.getElementById('supportTab').style.display='none'; document.getElementById('profileTab').style.display='none'; }
+  if(t==='tasks'){ document.getElementById('homeTab').style.display='none'; document.getElementById('tasksTab').style.display='block'; document.getElementById('supportTab').style.display='none'; document.getElementById('profileTab').style.display='none'; }
+  if(t==='support'){ document.getElementById('homeTab').style.display='none'; document.getElementById('tasksTab').style.display='none'; document.getElementById('supportTab').style.display='block'; document.getElementById('profileTab').style.display='none'; }
+  if(t==='profile'){ document.getElementById('homeTab').style.display='none'; document.getElementById('tasksTab').style.display='none'; document.getElementById('supportTab').style.display='none'; document.getElementById('profileTab').style.display='block'; }
+}
+
+// task actions
+function doTask(type, label, amount){
+  // for demo we simply credit immediately
+  state.balance += amount;
+  state.totalIncome += amount;
+  if(type === 'ad'){
+    state.todayAds += 1;
+    state.totalAds += 1;
+  }
+  if(type === 'referral'){
+    state.totalRef += 1;
+  }
+  saveState();
+  render();
+  alert(`${label} সম্পন্ন — +${amount} Tk`);
+}
+
+// withdraw flow
+function withdraw(){
+  const num = document.getElementById('withdrawNumber').value.trim();
+  const method = document.getElementById('withdrawMethod').value;
+  const amountStr = prompt(`আপনি কত টাকা withdraw করতে চান? (Min 500, Available: ${state.balance} Tk)`);
+  if(!amountStr) return;
+  const amount = parseInt(amountStr);
+  if(isNaN(amount) || amount < 500){ alert('❌ Withdraw এর জন্য কমপক্ষে 500 Tk লাগবে'); return; }
+  if(amount > state.balance){ alert('❌ আপনার ব্যালান্স পর্যাপ্ত নেই'); return; }
+  if(!num){ alert('❌ Bkash/Nagad নম্বর লিখুন'); return; }
+  // deduct and create demo request (no backend)
+  state.balance -= amount;
+  saveState();
+  render();
+  alert(`✅ Withdraw request পাঠানো হয়েছে: ${amount} Tk via ${method} to ${num}\n(Admin approval দরকার হবে — demo)`);
+}
+
+// copy invite
+function copyInvite(){
+  const el = document.getElementById('inviteLink');
+  el.select(); el.setSelectionRange(0,99999);
+  try{
+    document.execCommand('copy');
+    alert('Invite link copied!');
+  }catch(e){
+    alert('Copy করুন: ' + el.value);
+  }
+}
+
+// small helper: let user set name
+(function askName(){
+  const n = prompt('আপনার নাম লিখুন (Demo জন্য, পরে পরিবর্তন করা যাবে):', state.username);
+  if(n && n.trim()) { state.username = n.trim(); saveState(); render(); }
+})();
+</script>
+</body>
+</html>
